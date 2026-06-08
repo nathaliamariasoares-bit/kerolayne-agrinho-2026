@@ -1,0 +1,1818 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Orbitron:wght@700;900&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  #game-root {
+    font-family: 'Nunito', sans-serif;
+    background: #0d1117;
+    color: #e8f5e9;
+    min-height: 600px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+    user-select: none;
+  }
+
+  .screen { display: none; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ===== TELA INICIAL ===== */
+  #screen-home {
+    min-height: 580px;
+    background: linear-gradient(160deg, #0a2a0e 0%, #0d3b1a 40%, #0a1f2e 100%);
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    position: relative;
+  }
+
+  .stars {
+    position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 80% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 50% 80%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 10% 60%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 90% 50%, rgba(255,255,255,0.3) 0%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .home-logo {
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    color: #4caf50;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    opacity: 0.8;
+  }
+
+  .home-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 28px;
+    font-weight: 900;
+    color: #fff;
+    text-align: center;
+    line-height: 1.2;
+    margin-bottom: 6px;
+    text-shadow: 0 0 40px rgba(76,175,80,0.5);
+  }
+
+  .home-title span { color: #69f0ae; }
+
+  .home-sub {
+    font-size: 14px;
+    color: #81c784;
+    text-align: center;
+    margin-bottom: 32px;
+    opacity: 0.8;
+  }
+
+  .home-farm-visual {
+    width: 280px;
+    height: 120px;
+    position: relative;
+    margin-bottom: 28px;
+  }
+
+  .farm-ground {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 50px;
+    background: #2d5a27;
+    border-radius: 8px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-around;
+    padding-top: 6px;
+  }
+
+  .farm-plant {
+    font-size: 28px;
+    animation: sway 2s ease-in-out infinite alternate;
+  }
+  .farm-plant:nth-child(2) { animation-delay: 0.3s; font-size: 24px; }
+  .farm-plant:nth-child(3) { animation-delay: 0.6s; font-size: 32px; }
+  .farm-plant:nth-child(4) { animation-delay: 0.9s; font-size: 26px; }
+  .farm-plant:nth-child(5) { animation-delay: 1.2s; font-size: 22px; }
+
+  .farm-sun {
+    position: absolute;
+    top: 0; right: 20px;
+    font-size: 36px;
+    animation: spin-slow 8s linear infinite;
+  }
+
+  .farm-cloud {
+    position: absolute;
+    top: 15px; left: 20px;
+    font-size: 24px;
+    animation: float 4s ease-in-out infinite alternate;
+  }
+
+  @keyframes sway { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+  @keyframes spin-slow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+  @keyframes float { from { transform: translateX(-4px); } to { transform: translateX(4px); } }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #2e7d32, #43a047);
+    border: none;
+    border-radius: 50px;
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 18px;
+    font-weight: 800;
+    padding: 14px 48px;
+    cursor: pointer;
+    transition: transform 0.1s, box-shadow 0.1s;
+    box-shadow: 0 4px 20px rgba(76,175,80,0.4);
+    letter-spacing: 1px;
+  }
+
+  .btn-primary:hover { transform: scale(1.05); box-shadow: 0 6px 28px rgba(76,175,80,0.6); }
+  .btn-primary:active { transform: scale(0.97); }
+
+  .btn-secondary {
+    background: transparent;
+    border: 2px solid #4caf50;
+    border-radius: 50px;
+    color: #4caf50;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 8px 24px;
+    cursor: pointer;
+    transition: all 0.15s;
+    margin-top: 12px;
+  }
+
+  .btn-secondary:hover { background: rgba(76,175,80,0.15); }
+
+  /* ===== TELA DE SELEÇÃO DE FASE ===== */
+  #screen-map {
+    min-height: 580px;
+    background: linear-gradient(160deg, #0a2a0e 0%, #0d3b1a 60%, #0a1f2e 100%);
+    padding: 20px 16px;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .map-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+
+  .map-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: #69f0ae;
+  }
+
+  .player-stats {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+
+  .stat-badge {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(76,175,80,0.3);
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 700;
+    color: #e8f5e9;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .stat-badge .icon { font-size: 15px; }
+
+  .map-phases-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    flex: 1;
+  }
+
+  .phase-card {
+    background: rgba(255,255,255,0.04);
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 16px;
+    padding: 18px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .phase-card:hover:not(.locked) {
+    transform: translateY(-3px);
+    border-color: rgba(76,175,80,0.5);
+    background: rgba(76,175,80,0.07);
+  }
+
+  .phase-card.locked { opacity: 0.5; cursor: not-allowed; }
+
+  .phase-card.completed { border-color: rgba(76,175,80,0.4); }
+  .phase-card.completed::after {
+    content: '✓';
+    position: absolute;
+    top: 10px; right: 12px;
+    color: #69f0ae;
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  .phase-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    color: #81c784;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+
+  .phase-emoji { font-size: 36px; margin-bottom: 8px; display: block; }
+
+  .phase-name {
+    font-size: 15px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+
+  .phase-desc {
+    font-size: 11px;
+    color: #81c784;
+    line-height: 1.4;
+  }
+
+  .phase-lock-icon {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 32px;
+    opacity: 0.4;
+  }
+
+  /* ===== HEADER DO JOGO ===== */
+  .game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 16px;
+    background: rgba(0,0,0,0.3);
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+    flex-shrink: 0;
+  }
+
+  .hud-left { display: flex; align-items: center; gap: 8px; }
+
+  .btn-back {
+    background: rgba(255,255,255,0.07);
+    border: 1px solid rgba(255,255,255,0.15);
+    border-radius: 8px;
+    color: #81c784;
+    font-size: 18px;
+    width: 34px; height: 34px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.15s;
+  }
+  .btn-back:hover { background: rgba(255,255,255,0.12); }
+
+  .phase-label {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    color: #69f0ae;
+    letter-spacing: 1px;
+  }
+
+  .hud-bars { display: flex; gap: 10px; }
+
+  .hud-bar { display: flex; flex-direction: column; gap: 2px; min-width: 80px; }
+
+  .hud-bar-label {
+    font-size: 10px;
+    color: rgba(255,255,255,0.5);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  .hud-bar-track {
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .hud-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+
+  .bar-water .hud-bar-fill { background: #29b6f6; }
+  .bar-bio .hud-bar-fill { background: #66bb6a; }
+  .bar-planet .hud-bar-fill { background: #ef5350; }
+
+  /* ===== FASE 1: SOLO E ÁGUA ===== */
+  #screen-phase1 {
+    background: linear-gradient(180deg, #1a3a1e 0%, #0d1f10 50%, #0a1408 100%);
+    min-height: 580px;
+  }
+
+  .phase1-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 12px 16px;
+    gap: 12px;
+  }
+
+  .field-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .field-cell {
+    aspect-ratio: 1;
+    background: #1a2e17;
+    border: 1.5px solid #2d4a28;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 26px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .field-cell:hover { border-color: #4caf50; background: #1e3520; transform: scale(1.05); }
+  .field-cell:active { transform: scale(0.95); }
+
+  .field-cell.growing { animation: pulse-cell 0.6s ease-out; }
+  .field-cell.watered { border-color: #29b6f6; }
+  .field-cell.dead { opacity: 0.4; filter: grayscale(1); }
+
+  @keyframes pulse-cell {
+    0% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  .water-drop {
+    position: absolute;
+    font-size: 18px;
+    animation: drop-fall 0.5s ease-out forwards;
+    pointer-events: none;
+  }
+
+  @keyframes drop-fall {
+    0% { opacity: 1; transform: translateY(-20px); }
+    100% { opacity: 0; transform: translateY(10px); }
+  }
+
+  .action-btns {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .action-btn {
+    flex: 1;
+    padding: 10px 8px;
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 12px;
+    background: rgba(255,255,255,0.05);
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .action-btn span:first-child { font-size: 22px; }
+  .action-btn:hover { transform: scale(1.04); }
+  .action-btn.selected {
+    border-color: #4caf50;
+    background: rgba(76,175,80,0.15);
+    box-shadow: 0 0 12px rgba(76,175,80,0.2);
+  }
+
+  .action-btn.water-btn.selected { border-color: #29b6f6; background: rgba(41,182,246,0.12); }
+  .action-btn.harvest-btn.selected { border-color: #ffd54f; background: rgba(255,213,79,0.12); }
+
+  .score-display {
+    text-align: center;
+    background: rgba(0,0,0,0.2);
+    border-radius: 12px;
+    padding: 12px;
+    flex-shrink: 0;
+  }
+
+  .score-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 32px;
+    font-weight: 900;
+    color: #69f0ae;
+  }
+
+  .score-label { font-size: 11px; color: #81c784; opacity: 0.7; }
+
+  .lesson-banner {
+    background: rgba(76,175,80,0.1);
+    border: 1px solid rgba(76,175,80,0.3);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-size: 12px;
+    color: #a5d6a7;
+    text-align: center;
+    line-height: 1.4;
+  }
+
+  /* ===== FASE 2: TOWER DEFENSE ===== */
+  #screen-phase2 {
+    background: linear-gradient(180deg, #1a2a0e 0%, #0f1a08 60%, #0a1205 100%);
+    min-height: 580px;
+  }
+
+  .phase2-content {
+    flex: 1;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .td-field {
+    background: rgba(0,0,0,0.2);
+    border-radius: 12px;
+    padding: 8px;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    gap: 6px;
+    aspect-ratio: 5/3;
+  }
+
+  .td-cell {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .td-cell:hover:not(.enemy) { border-color: rgba(76,175,80,0.4); background: rgba(76,175,80,0.06); }
+  .td-cell.enemy { background: rgba(255,82,82,0.1); border-color: rgba(255,82,82,0.3); cursor: default; }
+  .td-cell.ally { background: rgba(76,175,80,0.1); border-color: rgba(76,175,80,0.3); cursor: default; }
+  .td-cell.plant { background: rgba(102,187,106,0.07); cursor: default; }
+
+  .td-allies {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .ally-option {
+    flex: 1;
+    background: rgba(0,0,0,0.2);
+    border: 1.5px solid rgba(76,175,80,0.2);
+    border-radius: 12px;
+    padding: 8px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .ally-option:hover { border-color: rgba(76,175,80,0.5); background: rgba(76,175,80,0.07); }
+  .ally-option.selected { border-color: #4caf50; background: rgba(76,175,80,0.12); }
+
+  .ally-option .ally-emoji { font-size: 24px; display: block; margin-bottom: 2px; }
+  .ally-option .ally-name { font-size: 11px; font-weight: 700; color: #a5d6a7; }
+  .ally-option .ally-cost { font-size: 10px; color: #81c784; opacity: 0.7; }
+
+  .wave-info {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(0,0,0,0.2);
+    border-radius: 10px;
+    padding: 8px 12px;
+    flex-shrink: 0;
+  }
+
+  .wave-label { font-size: 12px; color: #81c784; }
+  .wave-num { font-family: 'Orbitron', monospace; font-size: 14px; color: #ffd54f; font-weight: 700; }
+
+  /* ===== FASE 3: QUEBRA-CABEÇA ===== */
+  #screen-phase3 {
+    background: linear-gradient(180deg, #1a2e1a 0%, #0d1a0d 60%, #081008 100%);
+    min-height: 580px;
+  }
+
+  .phase3-content {
+    flex: 1;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ilpf-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    gap: 4px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 12px;
+    padding: 8px;
+    aspect-ratio: 1;
+  }
+
+  .ilpf-cell {
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    cursor: pointer;
+    transition: all 0.15s;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .ilpf-cell:hover { transform: scale(1.08); }
+
+  .ilpf-cell.empty { background: rgba(255,255,255,0.03); }
+  .ilpf-cell.empty:hover { background: rgba(76,175,80,0.08); border-color: rgba(76,175,80,0.3); }
+  .ilpf-cell.tree { background: rgba(46,125,50,0.15); border-color: rgba(76,175,80,0.3); }
+  .ilpf-cell.grass { background: rgba(102,187,106,0.1); border-color: rgba(102,187,106,0.2); }
+  .ilpf-cell.crop { background: rgba(255,213,79,0.1); border-color: rgba(255,213,79,0.2); }
+  .ilpf-cell.cow { background: rgba(141,110,99,0.15); border-color: rgba(141,110,99,0.25); }
+
+  .pollution-bar-container {
+    flex-shrink: 0;
+  }
+
+  .pollution-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: #a5d6a7;
+    margin-bottom: 4px;
+  }
+
+  .pollution-bar-track {
+    height: 10px;
+    background: rgba(255,255,255,0.07);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .pollution-bar-fill {
+    height: 100%;
+    border-radius: 10px;
+    transition: width 0.6s ease;
+    background: linear-gradient(90deg, #66bb6a, #ef5350);
+  }
+
+  .ilpf-palette {
+    display: flex;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .palette-item {
+    flex: 1;
+    background: rgba(0,0,0,0.2);
+    border: 1.5px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 8px 4px;
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.15s;
+  }
+
+  .palette-item:hover { border-color: rgba(76,175,80,0.4); }
+  .palette-item.selected { border-color: #69f0ae; background: rgba(76,175,80,0.1); }
+  .palette-item .p-emoji { font-size: 22px; display: block; }
+  .palette-item .p-label { font-size: 10px; color: #81c784; font-weight: 600; }
+
+  /* ===== FASE 4: MERCADO ===== */
+  #screen-phase4 {
+    background: linear-gradient(180deg, #0d1f30 0%, #091625 60%, #060f1a 100%);
+    min-height: 580px;
+  }
+
+  .phase4-content {
+    flex: 1;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .rhythm-track {
+    background: rgba(0,0,0,0.25);
+    border-radius: 12px;
+    padding: 10px;
+    flex-shrink: 0;
+  }
+
+  .rhythm-lanes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    height: 160px;
+    position: relative;
+    overflow: hidden;
+    border-radius: 8px;
+    background: rgba(0,0,0,0.15);
+  }
+
+  .rhythm-lane {
+    border-right: 1px solid rgba(255,255,255,0.05);
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .rhythm-lane:last-child { border-right: none; }
+
+  .hit-zone {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 44px; height: 44px;
+    border: 2px solid rgba(255,255,255,0.15);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    transition: all 0.1s;
+  }
+
+  .hit-zone.hit-success {
+    border-color: #69f0ae;
+    background: rgba(105,240,174,0.2);
+    animation: hit-flash 0.3s ease-out;
+  }
+
+  .hit-zone.hit-miss {
+    border-color: #ef5350;
+    animation: miss-flash 0.3s ease-out;
+  }
+
+  @keyframes hit-flash {
+    0% { transform: translateX(-50%) scale(1.3); }
+    100% { transform: translateX(-50%) scale(1); }
+  }
+
+  @keyframes miss-flash {
+    0% { transform: translateX(-50%) rotate(-5deg); }
+    50% { transform: translateX(-50%) rotate(5deg); }
+    100% { transform: translateX(-50%) rotate(0deg); }
+  }
+
+  .falling-note {
+    position: absolute;
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    top: -50px;
+    left: 50%;
+    transform: translateX(-50%);
+    animation: fall-note linear forwards;
+    cursor: pointer;
+  }
+
+  .falling-note.type-solar { background: rgba(255,213,79,0.25); border: 1.5px solid rgba(255,213,79,0.5); }
+  .falling-note.type-organic { background: rgba(76,175,80,0.25); border: 1.5px solid rgba(76,175,80,0.5); }
+  .falling-note.type-qr { background: rgba(41,182,246,0.25); border: 1.5px solid rgba(41,182,246,0.5); }
+  .falling-note.type-leaf { background: rgba(102,187,106,0.25); border: 1.5px solid rgba(102,187,106,0.5); }
+
+  @keyframes fall-note {
+    0% { top: -50px; opacity: 1; }
+    100% { top: 180px; opacity: 0.5; }
+  }
+
+  .key-btns {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 8px;
+    flex-shrink: 0;
+  }
+
+  .key-btn {
+    padding: 12px 4px;
+    border: 1.5px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    background: rgba(255,255,255,0.04);
+    color: white;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.12s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .key-btn span:first-child { font-size: 20px; }
+  .key-btn:hover { transform: scale(1.04); background: rgba(255,255,255,0.08); }
+  .key-btn:active, .key-btn.pressing {
+    transform: scale(0.92);
+    background: rgba(76,175,80,0.2);
+    border-color: #4caf50;
+  }
+
+  /* ===== TELA DE VITÓRIA ===== */
+  #screen-victory {
+    min-height: 580px;
+    background: linear-gradient(160deg, #0a2a0e 0%, #0d3b1a 50%, #0a1f2e 100%);
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .victory-emoji { font-size: 72px; animation: bounce-win 1s ease-in-out infinite alternate; }
+
+  @keyframes bounce-win {
+    from { transform: translateY(-8px); }
+    to { transform: translateY(8px); }
+  }
+
+  .victory-title {
+    font-family: 'Orbitron', monospace;
+    font-size: 22px;
+    font-weight: 900;
+    color: #69f0ae;
+    text-align: center;
+  }
+
+  .victory-score {
+    background: rgba(76,175,80,0.12);
+    border: 1px solid rgba(76,175,80,0.3);
+    border-radius: 16px;
+    padding: 16px 32px;
+    text-align: center;
+  }
+
+  .victory-score-num {
+    font-family: 'Orbitron', monospace;
+    font-size: 40px;
+    font-weight: 900;
+    color: #ffd54f;
+  }
+
+  .victory-lesson {
+    background: rgba(76,175,80,0.07);
+    border-left: 3px solid #4caf50;
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #a5d6a7;
+    line-height: 1.5;
+    max-width: 320px;
+    text-align: center;
+  }
+
+  .stars-row { display: flex; gap: 8px; }
+  .star-icon { font-size: 32px; animation: pop-star 0.4s ease-out backwards; }
+  .star-icon:nth-child(1) { animation-delay: 0.3s; }
+  .star-icon:nth-child(2) { animation-delay: 0.6s; }
+  .star-icon:nth-child(3) { animation-delay: 0.9s; }
+
+  @keyframes pop-star {
+    0% { transform: scale(0); opacity: 0; }
+    70% { transform: scale(1.3); }
+    100% { transform: scale(1); opacity: 1; }
+  }
+
+  /* ===== NOTIFICAÇÕES ===== */
+  .notif {
+    position: fixed;
+    top: 20px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-80px);
+    background: #1b5e20;
+    border: 1px solid #4caf50;
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #a5d6a7;
+    z-index: 1000;
+    white-space: nowrap;
+    transition: transform 0.3s ease;
+    pointer-events: none;
+  }
+
+  .notif.show { transform: translateX(-50%) translateY(0); }
+
+  /* Progress dots */
+  .progress-dots {
+    display: flex;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+
+  .dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.15);
+    transition: all 0.3s;
+  }
+
+  .dot.done { background: #4caf50; }
+  .dot.current { background: #69f0ae; width: 20px; border-radius: 4px; }
+
+  .timer-ring {
+    position: relative;
+    width: 40px; height: 40px;
+    flex-shrink: 0;
+  }
+
+  .timer-ring svg { transform: rotate(-90deg); }
+  .timer-ring-num {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Orbitron', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffd54f;
+  }
+</style>
+
+<div id="game-root">
+
+  <!-- TELA INICIAL -->
+  <div id="screen-home" class="screen active">
+    <div class="stars"></div>
+    <div class="home-logo">Agro Sustentável</div>
+    <div class="home-title">Guardiões do<br><span>Agro Verde</span></div>
+    <div class="home-sub">Salve o planeta — um plantio por vez 🌿</div>
+
+    <div class="home-farm-visual">
+      <div class="farm-sun">☀️</div>
+      <div class="farm-cloud">☁️</div>
+      <div class="farm-ground">
+        <span class="farm-plant">🌱</span>
+        <span class="farm-plant">🌿</span>
+        <span class="farm-plant">🌳</span>
+        <span class="farm-plant">🌾</span>
+        <span class="farm-plant">🌻</span>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="showMap()">▶ Jogar Agora</button>
+    <button class="btn-secondary" onclick="showMap()">Selecionar Fase</button>
+  </div>
+
+  <!-- MAPA / SELEÇÃO DE FASE -->
+  <div id="screen-map" class="screen">
+    <div class="map-header">
+      <div class="map-title">🗺 Mapa da Fazenda</div>
+      <div class="player-stats">
+        <div class="stat-badge"><span class="icon">⭐</span> <span id="total-stars">0</span></div>
+        <div class="stat-badge"><span class="icon">🌿</span> <span id="total-coins">0</span></div>
+      </div>
+    </div>
+
+    <div class="map-phases-grid">
+      <div class="phase-card" id="pc1" onclick="startPhase(1)">
+        <div class="phase-num">FASE 01</div>
+        <span class="phase-emoji">💧</span>
+        <div class="phase-name">O Despertar da Terra</div>
+        <div class="phase-desc">Solo e Água — Plante e cuide com sabedoria</div>
+      </div>
+
+      <div class="phase-card locked" id="pc2" onclick="startPhase(2)">
+        <div class="phase-num">FASE 02</div>
+        <span class="phase-emoji">🐞</span>
+        <div class="phase-name">Ataque dos Insetos</div>
+        <div class="phase-desc">Defesa Biológica — Proteja sem química</div>
+        <div class="phase-lock-icon">🔒</div>
+      </div>
+
+      <div class="phase-card locked" id="pc3" onclick="startPhase(3)">
+        <div class="phase-num">FASE 03</div>
+        <span class="phase-emoji">🌳</span>
+        <div class="phase-name">A Dança do Carbono</div>
+        <div class="phase-desc">ILPF — Integre e equilibre o ecossistema</div>
+        <div class="phase-lock-icon">🔒</div>
+      </div>
+
+      <div class="phase-card locked" id="pc4" onclick="startPhase(4)">
+        <div class="phase-num">FASE 04</div>
+        <span class="phase-emoji">🌍</span>
+        <div class="phase-name">Mercado Global</div>
+        <div class="phase-desc">Rastreabilidade — Conquiste o Selo Verde</div>
+        <div class="phase-lock-icon">🔒</div>
+      </div>
+    </div>
+
+    <div class="progress-dots" style="margin-top:16px">
+      <div class="dot current" id="d1"></div>
+      <div class="dot" id="d2"></div>
+      <div class="dot" id="d3"></div>
+      <div class="dot" id="d4"></div>
+    </div>
+  </div>
+
+  <!-- FASE 1: SOLO E ÁGUA -->
+  <div id="screen-phase1" class="screen">
+    <div class="game-header">
+      <div class="hud-left">
+        <button class="btn-back" onclick="showMap()">←</button>
+        <div class="phase-label">FASE 01 · SOLO</div>
+      </div>
+      <div class="hud-bars">
+        <div class="hud-bar bar-water">
+          <div class="hud-bar-label"><span>💧 Água</span><span id="p1-water-val">100%</span></div>
+          <div class="hud-bar-track"><div class="hud-bar-fill" id="p1-water-bar" style="width:100%"></div></div>
+        </div>
+        <div class="hud-bar">
+          <div class="hud-bar-label"><span>⭐</span><span id="p1-score-hud">0</span></div>
+          <div class="hud-bar-track"><div class="hud-bar-fill" id="p1-progress-bar" style="width:0%;background:#ffd54f"></div></div>
+        </div>
+      </div>
+      <div class="timer-ring">
+        <svg width="40" height="40" viewBox="0 0 40 40">
+          <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3"/>
+          <circle cx="20" cy="20" r="16" fill="none" stroke="#ffd54f" stroke-width="3"
+            stroke-dasharray="100" id="p1-timer-arc" stroke-dashoffset="0" stroke-linecap="round"/>
+        </svg>
+        <div class="timer-ring-num" id="p1-timer-num">60</div>
+      </div>
+    </div>
+
+    <div class="phase1-content">
+      <div class="action-btns">
+        <button class="action-btn water-btn" id="btn-water" onclick="setAction('water')">
+          <span>💧</span><span>Regar</span>
+        </button>
+        <button class="action-btn" id="btn-plant" onclick="setAction('plant')">
+          <span>🌱</span><span>Plantar</span>
+        </button>
+        <button class="action-btn harvest-btn" id="btn-harvest" onclick="setAction('harvest')">
+          <span>🌾</span><span>Colher</span>
+        </button>
+        <button class="action-btn" id="btn-sensor" onclick="setAction('sensor')">
+          <span>📡</span><span>Sensor</span>
+        </button>
+      </div>
+
+      <div class="field-grid" id="field-grid1"></div>
+
+      <div class="score-display">
+        <div class="score-num" id="p1-score">0</div>
+        <div class="score-label">pontos colhidos</div>
+      </div>
+
+      <div class="lesson-banner">
+        💡 Use o sensor 📡 para verificar a umidade antes de regar — economize água!
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 2: TOWER DEFENSE -->
+  <div id="screen-phase2" class="screen">
+    <div class="game-header">
+      <div class="hud-left">
+        <button class="btn-back" onclick="showMap()">←</button>
+        <div class="phase-label">FASE 02 · BIO</div>
+      </div>
+      <div class="hud-bars">
+        <div class="hud-bar bar-bio">
+          <div class="hud-bar-label"><span>🌿 Saúde</span><span id="p2-health-val">100%</span></div>
+          <div class="hud-bar-track"><div class="hud-bar-fill" id="p2-health-bar" style="width:100%"></div></div>
+        </div>
+        <div class="hud-bar bar-planet">
+          <div class="hud-bar-label"><span>🌍 Planeta</span><span id="p2-planet-val">100%</span></div>
+          <div class="hud-bar-track"><div class="hud-bar-fill" id="p2-planet-bar" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="timer-ring">
+        <svg width="40" height="40" viewBox="0 0 40 40">
+          <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3"/>
+          <circle cx="20" cy="20" r="16" fill="none" stroke="#ef5350" stroke-width="3"
+            stroke-dasharray="100" id="p2-timer-arc" stroke-dashoffset="0" stroke-linecap="round"/>
+        </svg>
+        <div class="timer-ring-num" id="p2-timer-num">60</div>
+      </div>
+    </div>
+
+    <div class="phase2-content">
+      <div class="wave-info">
+        <span class="wave-label">🌊 Onda de pragas:</span>
+        <span class="wave-num" id="p2-wave">1 / 3</span>
+        <span class="wave-label" id="p2-score-label">⭐ 0 pts</span>
+      </div>
+
+      <div class="td-field" id="td-field"></div>
+
+      <div class="td-allies">
+        <div class="ally-option" id="ally-ladybug" onclick="selectAlly('ladybug')">
+          <span class="ally-emoji">🐞</span>
+          <div class="ally-name">Joaninha</div>
+          <div class="ally-cost">come pulgões</div>
+        </div>
+        <div class="ally-option" id="ally-drone" onclick="selectAlly('drone')">
+          <span class="ally-emoji">🚁</span>
+          <div class="ally-name">Drone Bio</div>
+          <div class="ally-cost">spray natural</div>
+        </div>
+        <div class="ally-option" id="ally-frog" onclick="selectAlly('frog')">
+          <span class="ally-emoji">🐸</span>
+          <div class="ally-name">Sapo</div>
+          <div class="ally-cost">come moscas</div>
+        </div>
+        <div class="ally-option" onclick="useChemical()">
+          <span class="ally-emoji">☠️</span>
+          <div class="ally-name">Químico</div>
+          <div class="ally-cost">⚠️ penalidade!</div>
+        </div>
+      </div>
+
+      <div class="lesson-banner">
+        ⚠️ Químico elimina pragas mas destrói o planeta! Use os Bio-Aliados 🐞🚁🐸
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 3: ILPF -->
+  <div id="screen-phase3" class="screen">
+    <div class="game-header">
+      <div class="hud-left">
+        <button class="btn-back" onclick="showMap()">←</button>
+        <div class="phase-label">FASE 03 · ILPF</div>
+      </div>
+      <div class="hud-bars">
+        <div class="hud-bar bar-bio">
+          <div class="hud-bar-label"><span>☁️ Poluição</span><span id="p3-poll-val">0%</span></div>
+          <div class="hud-bar-track">
+            <div class="hud-bar-fill" id="p3-poll-bar" style="width:0%;background:linear-gradient(90deg,#66bb6a,#ef5350)"></div>
+          </div>
+        </div>
+        <div class="hud-bar">
+          <div class="hud-bar-label"><span>⭐</span><span id="p3-score-hud">0</span></div>
+          <div class="hud-bar-track"><div class="hud-bar-fill" id="p3-prog-bar" style="width:0%;background:#ffd54f"></div></div>
+        </div>
+      </div>
+      <div class="timer-ring">
+        <svg width="40" height="40" viewBox="0 0 40 40">
+          <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3"/>
+          <circle cx="20" cy="20" r="16" fill="none" stroke="#66bb6a" stroke-width="3"
+            stroke-dasharray="100" id="p3-timer-arc" stroke-dashoffset="0" stroke-linecap="round"/>
+        </svg>
+        <div class="timer-ring-num" id="p3-timer-num">90</div>
+      </div>
+    </div>
+
+    <div class="phase3-content">
+      <div class="ilpf-palette">
+        <div class="palette-item" id="pal-tree" onclick="setPalette('tree')">
+          <span class="p-emoji">🌳</span>
+          <span class="p-label">Árvore</span>
+        </div>
+        <div class="palette-item" id="pal-grass" onclick="setPalette('grass')">
+          <span class="p-emoji">🌿</span>
+          <span class="p-label">Pasto</span>
+        </div>
+        <div class="palette-item" id="pal-crop" onclick="setPalette('crop')">
+          <span class="p-emoji">🌾</span>
+          <span class="p-label">Lavoura</span>
+        </div>
+        <div class="palette-item" id="pal-cow" onclick="setPalette('cow')">
+          <span class="p-emoji">🐄</span>
+          <span class="p-label">Gado</span>
+        </div>
+        <div class="palette-item" id="pal-erase" onclick="setPalette('erase')">
+          <span class="p-emoji">🗑️</span>
+          <span class="p-label">Apagar</span>
+        </div>
+      </div>
+
+      <div class="ilpf-grid" id="ilpf-grid"></div>
+
+      <div class="pollution-bar-container">
+        <div class="pollution-bar-label">
+          <span>🌱 Equilíbrio do Ecossistema</span>
+          <span id="p3-eq-label">Monte sua fazenda integrada!</span>
+        </div>
+        <div class="pollution-bar-track">
+          <div class="pollution-bar-fill" id="p3-eq-bar" style="width:30%"></div>
+        </div>
+      </div>
+
+      <div class="lesson-banner">
+        🌳 Plante árvores entre o gado e a lavoura para absorver CO₂ e ganhar mais pontos!
+      </div>
+    </div>
+  </div>
+
+  <!-- FASE 4: RITMO / MERCADO -->
+  <div id="screen-phase4" class="screen">
+    <div class="game-header">
+      <div class="hud-left">
+        <button class="btn-back" onclick="showMap()">←</button>
+        <div class="phase-label">FASE 04 · MERCADO</div>
+      </div>
+      <div class="hud-bars">
+        <div class="hud-bar">
+          <div class="hud-bar-label"><span>🎯 Combo</span><span id="p4-combo">x0</span></div>
+          <div class="hud-bar-track"><div class="hud-bar-fill" id="p4-combo-bar" style="width:0%;background:#ffd54f"></div></div>
+        </div>
+        <div class="hud-bar">
+          <div class="hud-bar-label"><span>⭐</span><span id="p4-score-hud">0</span></div>
+          <div class="hud-bar-track"><div class="hud-bar-fill" id="p4-prog-bar" style="width:0%;background:#69f0ae"></div></div>
+        </div>
+      </div>
+      <div class="timer-ring">
+        <svg width="40" height="40" viewBox="0 0 40 40">
+          <circle cx="20" cy="20" r="16" fill="none" stroke="rgba(255,255,255,0.1)" stroke-width="3"/>
+          <circle cx="20" cy="20" r="16" fill="none" stroke="#29b6f6" stroke-width="3"
+            stroke-dasharray="100" id="p4-timer-arc" stroke-dashoffset="0" stroke-linecap="round"/>
+        </svg>
+        <div class="timer-ring-num" id="p4-timer-num">60</div>
+      </div>
+    </div>
+
+    <div class="phase4-content">
+      <div class="rhythm-track">
+        <div class="rhythm-lanes" id="rhythm-lanes">
+          <div class="rhythm-lane" id="lane-0">
+            <div class="hit-zone" id="hz-0">☀️</div>
+          </div>
+          <div class="rhythm-lane" id="lane-1">
+            <div class="hit-zone" id="hz-1">🌱</div>
+          </div>
+          <div class="rhythm-lane" id="lane-2">
+            <div class="hit-zone" id="hz-2">📦</div>
+          </div>
+          <div class="rhythm-lane" id="lane-3">
+            <div class="hit-zone" id="hz-3">🌍</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="key-btns">
+        <button class="key-btn" id="kb-0" onpointerdown="pressKey(0)" onpointerup="releaseKey(0)">
+          <span>☀️</span><span>Solar</span>
+        </button>
+        <button class="key-btn" id="kb-1" onpointerdown="pressKey(1)" onpointerup="releaseKey(1)">
+          <span>🌱</span><span>Orgânico</span>
+        </button>
+        <button class="key-btn" id="kb-2" onpointerdown="pressKey(2)" onpointerup="releaseKey(2)">
+          <span>📦</span><span>QR Code</span>
+        </button>
+        <button class="key-btn" id="kb-3" onpointerdown="pressKey(3)" onpointerup="releaseKey(3)">
+          <span>🌍</span><span>Carbono</span>
+        </button>
+      </div>
+
+      <div class="score-display">
+        <div class="score-num" id="p4-score">0</div>
+        <div class="score-label">créditos verdes conquistados</div>
+      </div>
+
+      <div class="lesson-banner">
+        🌍 Capture os ícones no tempo certo para certificar seus produtos e vender ao mundo!
+      </div>
+    </div>
+  </div>
+
+  <!-- TELA DE VITÓRIA -->
+  <div id="screen-victory" class="screen">
+    <div class="victory-emoji" id="vic-emoji">🏆</div>
+    <div class="victory-title" id="vic-title">Fase Concluída!</div>
+    <div class="stars-row" id="vic-stars">
+      <span class="star-icon">⭐</span>
+      <span class="star-icon">⭐</span>
+      <span class="star-icon">⭐</span>
+    </div>
+    <div class="victory-score">
+      <div class="victory-score-num" id="vic-score">0</div>
+      <div class="score-label">pontos totais</div>
+    </div>
+    <div class="victory-lesson" id="vic-lesson">Você aprendeu que a natureza é sábia!</div>
+    <button class="btn-primary" onclick="showMap()">🗺 Próxima Fase</button>
+    <button class="btn-secondary" onclick="showMap()">Voltar ao Mapa</button>
+  </div>
+
+  <!-- NOTIFICAÇÃO FLUTUANTE -->
+  <div class="notif" id="notif-msg">+10 pontos!</div>
+
+</div>
+
+<script>
+  const state = {
+    completedPhases: [],
+    totalStars: 0,
+    totalCoins: 0,
+    currentPhase: 0,
+    p1: { score:0, water:100, action:'plant', cells:[], timer:60, interval:null, timerInterval:null },
+    p2: { score:0, health:100, planet:100, wave:1, selectedAlly:'ladybug', cells:[], timer:60, interval:null, timerInterval:null },
+    p3: { score:0, pollution:0, cells:[], paletteItem:'tree', timer:90, timerInterval:null },
+    p4: { score:0, combo:0, timer:60, notes:[], interval:null, timerInterval:null }
+  };
+
+  const PHASES = 4;
+
+  function showScreen(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    document.getElementById('screen-' + id).classList.add('active');
+  }
+
+  function showMap() {
+    clearAllTimers();
+    updateMap();
+    showScreen('map');
+  }
+
+  function showHome() { showScreen('home'); }
+
+  function clearAllTimers() {
+    [state.p1, state.p2, state.p3, state.p4].forEach(p => {
+      if(p.interval) clearInterval(p.interval);
+      if(p.timerInterval) clearInterval(p.timerInterval);
+      p.interval = null; p.timerInterval = null;
+    });
+  }
+
+  function updateMap() {
+    document.getElementById('total-stars').textContent = state.totalStars;
+    document.getElementById('total-coins').textContent = state.totalCoins;
+    for(let i = 1; i <= PHASES; i++) {
+      const card = document.getElementById('pc' + i);
+      if(i === 1 || state.completedPhases.includes(i-1)) {
+        card.classList.remove('locked');
+        const lockEl = card.querySelector('.phase-lock-icon');
+        if(lockEl) lockEl.remove();
+      }
+      if(state.completedPhases.includes(i)) card.classList.add('completed');
+
+      const dot = document.getElementById('d' + i);
+      dot.classList.remove('current', 'done');
+      if(state.completedPhases.includes(i)) dot.classList.add('done');
+      else if(i === state.currentPhase || (state.completedPhases.length === i-1)) dot.classList.add('current');
+    }
+  }
+
+  function startPhase(n) {
+    if(n > 1 && !state.completedPhases.includes(n-1)) return;
+    clearAllTimers();
+    state.currentPhase = n;
+    if(n === 1) initPhase1();
+    else if(n === 2) initPhase2();
+    else if(n === 3) initPhase3();
+    else if(n === 4) initPhase4();
+    showScreen('phase' + n);
+  }
+
+  function showNotif(msg) {
+    const el = document.getElementById('notif-msg');
+    el.textContent = msg;
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 1800);
+  }
+
+  function completePhase(phase, score) {
+    if(!state.completedPhases.includes(phase)) {
+      state.completedPhases.push(phase);
+      state.totalStars += 3;
+      state.totalCoins += Math.floor(score / 10);
+    }
+    const lessons = [
+      'A água é finita! O sensor te ajuda a usar apenas a quantidade necessária. 💧',
+      'A natureza tem suas próprias defesas. O equilíbrio biológico é mais poderoso que a química! 🐞',
+      'Misturar árvores, pasto e lavoura protege o clima e aumenta a produtividade! 🌳',
+      'Sustentabilidade gera lucro real. O mercado do futuro valoriza quem cuida do planeta! 🌍'
+    ];
+    const emojis = ['🌱','🌿','🌳','🏆'];
+    document.getElementById('vic-emoji').textContent = emojis[phase-1];
+    document.getElementById('vic-title').textContent = phase === 4 ? 'GUARDIÃO CERTIFICADO!' : 'Fase ' + phase + ' Concluída!';
+    document.getElementById('vic-score').textContent = score;
+    document.getElementById('vic-lesson').textContent = lessons[phase-1];
+    showScreen('victory');
+    updateMap();
+  }
+
+  // =============================
+  // FASE 1: SOLO E ÁGUA
+  // =============================
+  const P1_STATES = ['empty','planted','watered','grown','ready','dead'];
+  const P1_EMOJIS = { empty:'🟫', planted:'🌱', watered:'💦', grown:'🌿', ready:'🌾', dead:'🍂', sensor:'📡' };
+
+  function initPhase1() {
+    const p = state.p1;
+    p.score = 0; p.water = 100; p.action = 'plant'; p.timer = 60;
+    p.cells = Array(12).fill(null).map(() => ({ state:'empty', moisture:50, hasSensor:false }));
+
+    document.getElementById('p1-score').textContent = '0';
+    document.getElementById('p1-score-hud').textContent = '0';
+    updateP1Water(100);
+
+    const grid = document.getElementById('field-grid1');
+    grid.innerHTML = '';
+    p.cells.forEach((_, i) => {
+      const cell = document.createElement('div');
+      cell.className = 'field-cell';
+      cell.id = 'fc' + i;
+      cell.onclick = () => p1CellClick(i);
+      cell.textContent = P1_EMOJIS.empty;
+      grid.appendChild(cell);
+    });
+
+    setAction('plant');
+    startP1Timer();
+
+    // auto-grow cycle
+    p.interval = setInterval(() => {
+      p.cells.forEach((cell, i) => {
+        if(cell.state === 'planted' && cell.moisture > 40) {
+          cell.state = 'grown';
+          updateP1Cell(i);
+        } else if(cell.state === 'grown') {
+          cell.state = 'ready';
+          updateP1Cell(i);
+          showNotif('🌾 Pronto para colher!');
+        } else if(cell.state === 'planted' && cell.moisture <= 40) {
+          cell.state = 'dead';
+          updateP1Cell(i);
+        }
+        if(cell.moisture > 0 && cell.state !== 'empty') {
+          cell.moisture -= 5;
+        }
+      });
+    }, 3000);
+  }
+
+  function startP1Timer() {
+    const p = state.p1;
+    p.timerInterval = setInterval(() => {
+      p.timer--;
+      document.getElementById('p1-timer-num').textContent = p.timer;
+      const offset = 100 - (p.timer / 60 * 100);
+      document.getElementById('p1-timer-arc').style.strokeDashoffset = offset;
+      if(p.timer <= 0) {
+        clearInterval(p.interval);
+        clearInterval(p.timerInterval);
+        completePhase(1, p.score);
+      }
+    }, 1000);
+  }
+
+  function updateP1Water(val) {
+    const pct = Math.max(0, Math.min(100, val));
+    document.getElementById('p1-water-val').textContent = Math.round(pct) + '%';
+    document.getElementById('p1-water-bar').style.width = pct + '%';
+  }
+
+  function updateP1Cell(i) {
+    const cell = state.p1.cells[i];
+    const el = document.getElementById('fc' + i);
+    if(!el) return;
+    const emoji = cell.hasSensor ? '📡' : P1_EMOJIS[cell.state] || '🟫';
+    el.textContent = emoji;
+    el.className = 'field-cell' + (cell.state === 'watered' ? ' watered' : '') + (cell.state === 'dead' ? ' dead' : '');
+    if(cell.state === 'ready') el.style.animation = 'pulse-cell 0.5s ease-out';
+  }
+
+  function setAction(act) {
+    state.p1.action = act;
+    ['water','plant','harvest','sensor'].forEach(a => {
+      document.getElementById('btn-' + a).classList.toggle('selected', a === act);
+    });
+  }
+
+  function p1CellClick(i) {
+    const p = state.p1;
+    const cell = p.cells[i];
+    const el = document.getElementById('fc' + i);
+
+    if(p.action === 'plant' && cell.state === 'empty') {
+      cell.state = 'planted';
+      cell.moisture = 50;
+      updateP1Cell(i);
+      showNotif('🌱 Plantado!');
+    } else if(p.action === 'water' && ['planted','grown','ready'].includes(cell.state)) {
+      if(p.water < 10) { showNotif('💧 Água insuficiente!'); return; }
+      if(cell.hasSensor && cell.moisture > 70) {
+        showNotif('📡 Solo úmido — economize água!');
+        return;
+      }
+      cell.moisture = Math.min(100, cell.moisture + 30);
+      cell.state = 'watered';
+      p.water -= cell.hasSensor ? 8 : 15;
+      updateP1Water(p.water);
+      updateP1Cell(i);
+      // water drop anim
+      const drop = document.createElement('span');
+      drop.className = 'water-drop';
+      drop.textContent = '💧';
+      el.appendChild(drop);
+      setTimeout(() => drop.remove(), 500);
+      showNotif(cell.hasSensor ? '📡 +Eficiente! -8% água' : '💧 Regado! -15% água');
+    } else if(p.action === 'harvest' && cell.state === 'ready') {
+      const pts = 25;
+      p.score += pts;
+      p.totalStars = Math.floor(p.score / 50);
+      document.getElementById('p1-score').textContent = p.score;
+      document.getElementById('p1-score-hud').textContent = p.score;
+      document.getElementById('p1-progress-bar').style.width = Math.min(100, p.score / 3) + '%';
+      cell.state = 'empty';
+      cell.moisture = 0;
+      cell.hasSensor = false;
+      updateP1Cell(i);
+      el.classList.add('growing');
+      setTimeout(() => el.classList.remove('growing'), 600);
+      showNotif('+' + pts + ' pontos colhidos! 🌾');
+    } else if(p.action === 'sensor') {
+      if(cell.state !== 'empty') {
+        cell.hasSensor = !cell.hasSensor;
+        updateP1Cell(i);
+        showNotif(cell.hasSensor ? '📡 Sensor instalado!' : '📡 Sensor removido');
+      }
+    }
+  }
+
+  // =============================
+  // FASE 2: TOWER DEFENSE
+  // =============================
+  const ALLY_DATA = {
+    ladybug: { emoji:'🐞', kills:1 },
+    drone:   { emoji:'🚁', kills:2 },
+    frog:    { emoji:'🐸', kills:1 }
+  };
+
+  function initPhase2() {
+    const p = state.p2;
+    p.score = 0; p.health = 100; p.planet = 100; p.wave = 1;
+    p.selectedAlly = 'ladybug'; p.timer = 60;
+    p.cells = Array(15).fill(null).map(() => ({ type:'empty', content:null }));
+
+    // plant initial crops
+    [2,7,12].forEach(i => { p.cells[i] = { type:'plant', content:'🌿' }; });
+
+    document.getElementById('p2-wave').textContent = '1 / 3';
+    document.getElementById('p2-score-label').textContent = '⭐ 0 pts';
+    updateP2Health(100); updateP2Planet(100);
+
+    renderP2Field();
+    selectAlly('ladybug');
+    spawnP2Enemies();
+    startP2Timer();
+  }
+
+  function startP2Timer() {
+    const p = state.p2;
+    p.timerInterval = setInterval(() => {
+      p.timer--;
+      document.getElementById('p2-timer-num').textContent = p.timer;
+      const offset = 100 - (p.timer / 60 * 100);
+      document.getElementById('p2-timer-arc').style.strokeDashoffset = offset;
+      if(p.timer <= 0) {
+        clearInterval(p.interval);
+        clearInterval(p.timerInterval);
+        completePhase(2, p.score);
+      }
+    }, 1000);
+  }
+
+  function spawnP2Enemies() {
+    const p = state.p2;
+    const enemies = ['🦗','🐛','🦟','🐜'];
+    const emptySlots = p.cells.map((c,i)=>c.type==='empty'?i:-1).filter(i=>i>=0);
+    const count = p.wave * 2;
+    for(let k = 0; k < Math.min(count, emptySlots.length); k++) {
+      const idx = emptySlots[Math.floor(Math.random() * emptySlots.length)];
+      p.cells[idx] = { type:'enemy', content: enemies[Math.floor(Math.random()*enemies.length)] };
+    }
+    renderP2Field();
+  }
+
+  function renderP2Field() {
+    const p = state.p2;
+    const field = document.getElementById('td-field');
+    field.innerHTML = '';
+    p.cells.forEach((cell, i) => {
+      const div = document.createElement('div');
+      div.className = 'td-cell ' + cell.type;
+      div.id = 'tdc' + i;
+      div.textContent = cell.content || (cell.type === 'empty' ? '' : '');
+      div.onclick = () => p2CellClick(i);
+      field.appendChild(div);
+    });
+  }
+
+  function p2CellClick(i) {
+    const p = state.p2;
+    const cell = p.cells[i];
+    if(cell.type === 'empty') {
+      const ally = ALLY_DATA[p.selectedAlly];
+      p.cells[i] = { type:'ally', content: ally.emoji };
+      renderP2Field();
+      showNotif(ally.emoji + ' posicionado!');
+      // check nearby enemies
+      setTimeout(() => {
+        [i-1,i+1,i-5,i+5].forEach(adj => {
+          if(adj >= 0 && adj < 15 && p.cells[adj] && p.cells[adj].type === 'enemy') {
+            p.cells[adj] = { type:'empty', content:null };
+            p.score += 20;
+            document.getElementById('p2-score-label').textContent = '⭐ ' + p.score + ' pts';
+            showNotif('+20 praga eliminada! 🎉');
+          }
+        });
+        renderP2Field();
+      }, 600);
+    } else if(cell.type === 'enemy') {
+      // tap to eliminate directly
+      p.cells[i] = { type:'empty', content:null };
+      p.score += 15;
+      document.getElementById('p2-score-label').textContent = '⭐ ' + p.score + ' pts';
+      renderP2Field();
+      showNotif('+15 neutralizado! ✨');
+    }
+    if(p.score >= 100 && p.wave < 3) {
+      p.wave++;
+      document.getElementById('p2-wave').textContent = p.wave + ' / 3';
+      showNotif('🌊 Nova onda! Onda ' + p.wave);
+      p.cells.forEach((c,i) => { if(c.type === 'ally') p.cells[i] = {type:'empty',content:null}; });
+      spawnP2Enemies();
+    }
+  }
+
+  function selectAlly(type) {
+    state.p2.selectedAlly = type;
+    ['ladybug','drone','frog'].forEach(t => {
+      document.getElementById('ally-' + t).classList.toggle('selected', t === type);
+    });
+  }
+
+  function useChemical() {
+    const p = state.p2;
+    p.planet -= 20;
+    p.health -= 5;
+    updateP2Planet(p.planet);
+    updateP2Health(p.health);
+    // kills all enemies
+    p.cells.forEach((c,i) => { if(c.type === 'enemy') p.cells[i] = {type:'empty',content:null}; });
+    renderP2Field();
+    showNotif('☠️ -20 planeta! Use os bio-aliados!');
+    if(p.planet <= 0) {
+      clearInterval(p.timerInterval);
+      completePhase(2, p.score);
+    }
+  }
+
+  function updateP2Health(v) {
+    const pct = Math.max(0,v);
+    document.getElementById('p2-health-val').textContent = Math.round(pct) + '%';
+    document.getElementById('p2-health-bar').style.width = pct + '%';
+  }
+
+  function updateP2Planet(v) {
+    const pct = Math.max(0,v);
+    document.getElementById('p2-planet-val').textContent = Math.round(pct) + '%';
+    document.getElementById('p2-planet-bar').style.width = pct + '%';
+  }
+
+  // =============================
+  // FASE 3: ILPF
+  // =============================
+  const ILPF_DATA = {
+    tree:  { emoji:'🌳', pollEffect:-5 },
+    grass: { emoji:'🌿', pollEffect:0 },
+    crop:  { emoji:'🌾', pollEffect:2 },
+    cow:   { emoji:'🐄', pollEffect:8 },
+    erase: { emoji:'', pollEffect:0 }
+  };
+
+  function initPhase3() {
+    const p = state.p3;
+    p.score = 0; p.pollution = 30; p.paletteItem = 'tree'; p.timer = 90;
+    p.cells = Array(16).fill('empty');
+
+    document.getElementById('p3-score-hud').textContent = '0';
+    setPalette('tree');
+    renderILPFGrid();
+    updateP3Pollution(30);
+
+    p.timerInterval = setInterval(() => {
+      p.timer--;
+      document.getElementById('p3-timer-num').textContent = p.timer;
+      const offset = 100 - (p.timer / 90 * 100);
+      document.getElementById('p3-timer-arc').style.strokeDashoffset = offset;
+
+      // score for good balance
+      const treeCount = p.cells.filter(c=>c==='tree').length;
+      const cowCount = p.cells.filter(c=>c==='cow').length;
+      const cropCount = p.cells.filter(c=>c==='crop').length;
+      if(treeCount >= 2 && cowCount >= 1 && cropCount >= 1) {
+        p.score += 3;
+        document.getElementById('p3-score-hud').textContent = p.score;
+        document.getElementById('p3-prog-bar').style.width = Math.min(100, p.score / 2.7) + '%';
+      }
+
+      if(p.timer <= 0) {
+        clearInterval(p.timerInterval);
+        completePhase(3, p.score);
+      }
+    }, 1000);
+  }
+
+  function renderILPFGrid() {
+    const grid = document.getElementById('ilpf-grid');
+    grid.innerHTML = '';
+    state.p3.cells.forEach((type, i) => {
+      const cell = document.createElement('div');
+      cell.className = 'ilpf-cell ' + (type === 'empty' ? 'empty' : type);
+      cell.textContent = type !== 'empty' ? ILPF_DATA[type].emoji : '';
+      cell.onclick = () => ilpfCellClick(i);
+      grid.appendChild(cell);
+    });
+  }
+
+  function ilpfCellClick(i) {
+    const p = state.p3;
+    const pal = p.paletteItem;
+    if(pal === 'erase') {
+      p.cells[i] = 'empty';
+    } else {
+      p.cells[i] = pal;
+    }
+    renderILPFGrid();
+    // recalc pollution
+    let poll = 20;
+    p.cells.forEach(c => {
+      if(c !== 'empty') poll += ILPF_DATA[c].pollEffect;
+    });
+    poll = Math.max(0, Math.min(100, poll));
+    updateP3Pollution(poll);
+    p.pollution = poll;
+
+    // score for each placement
+    if(pal !== 'erase') {
+      p.score += pal === 'tree' ? 8 : 5;
+      document.getElementById('p3-score-hud').textContent = p.score;
+      document.getElementById('p3-prog-bar').style.width = Math.min(100, p.score / 2.7) + '%';
+      showNotif(ILPF_DATA[pal].emoji + ' colocado! +' + (pal==='tree'?'8':'5') + ' pts');
+    }
+  }
+
+  function updateP3Pollution(v) {
+    const pct = Math.max(0, Math.min(100, v));
+    document.getElementById('p3-poll-val').textContent = Math.round(pct) + '%';
+    document.getElementById('p3-poll-bar').style.width = pct + '%';
+    document.getElementById('p3-eq-bar').style.width = (100 - pct) + '%';
+    const label = pct < 30 ? '🌱 Excelente equilíbrio!' : pct < 60 ? '⚠️ Adicione mais árvores' : '🚨 Muito CO₂! Plante árvores!';
+    document.getElementById('p3-eq-label').textContent = label;
+  }
+
+  function setPalette(type) {
+    state.p3.paletteItem = type;
+    ['tree','grass','crop','cow','erase'].forEach(t => {
+      document.getElementById('pal-' + t).classList.toggle('selected', t === type);
+    });
+  }
+
+  // =============================
+  // FASE 4: RITMO
+  // =============================
+  const NOTE_TYPES = [
+    { type:'solar',   emoji:'☀️', lane:0 },
+    { type:'organic', emoji:'🌱', lane:1 },
+    { type:'qr',      emoji:'📦', lane:2 },
+    { type:'leaf',    emoji:'🌍', lane:3 }
+  ];
+
+  function initPhase4() {
+    const p = state.p4;
+    p.score = 0; p.combo = 0; p.timer = 60; p.notes = [];
+
+    document.getElementById('p4-score').textContent = '0';
+    document.getElementById('p4-score-hud').textContent = '0';
+    document.getElementById('p4-combo').textContent = 'x0';
+
+    // spawn notes
+    p.interval = setInterval(spawnNote, 1200);
+    startP4Timer();
+  }
+
+  function startP4Timer() {
+    const p = state.p4;
+    p.timerInterval = setInterval(() => {
+      p.timer--;
+      document.getElementById('p4-timer-num').textContent = p.timer;
+      const offset = 100 - (p.timer / 60 * 100);
+      document.getElementById('p4-timer-arc').style.strokeDashoffset = offset;
+      if(p.timer <= 0) {
+        clearInterval(p.interval);
+        clearInterval(p.timerInterval);
+        completePhase(4, p.score);
+      }
+    }, 1000);
+  }
+
+  function spawnNote() {
+    const nt = NOTE_TYPES[Math.floor(Math.random() * NOTE_TYPES.length)];
+    const lane = document.getElementById('lane-' + nt.lane);
+    if(!lane) return;
+
+    const note = document.createElement('div');
+    note.className = 'falling-note type-' + nt.type;
+    note.textContent = nt.emoji;
+    note.dataset.lane = nt.lane;
+    const dur = 2000 + Math.random() * 500;
+    note.style.animationDuration = dur + 'ms';
+    lane.appendChild(note);
+
+    note.onclick = () => {
+      note.remove();
+      hitNote(nt.lane, true);
+    };
+
+    setTimeout(() => { if(note.parentNode) note.remove(); }, dur);
+  }
+
+  function pressKey(lane) {
+    const btn = document.getElementById('kb-' + lane);
+    btn.classList.add('pressing');
+    hitNote(lane, false);
+  }
+
+  function releaseKey(lane) {
+    const btn = document.getElementById('kb-' + lane);
+    btn.classList.remove('pressing');
+  }
+
+  function hitNote(lane, fromClick) {
+    const p = state.p4;
+    const hz = document.getElementById('hz-' + lane);
+    if(!hz) return;
+
+    // check if there's a note in this lane
+    const laneEl = document.getElementById('lane-' + lane);
+    const notes = laneEl.querySelectorAll('.falling-note');
+    if(notes.length > 0) {
+      notes[0].remove();
+      p.combo++;
+      const pts = 10 * Math.min(p.combo, 5);
+      p.score += pts;
+      document.getElementById('p4-score').textContent = p.score;
+      document.getElementById('p4-score-hud').textContent = p.score;
+      document.getElementById('p4-combo').textContent = 'x' + Math.min(p.combo, 5);
+      document.getElementById('p4-combo-bar').style.width = Math.min(100, p.combo * 20) + '%';
+      document.getElementById('p4-prog-bar').style.width = Math.min(100, p.score / 3) + '%';
+      hz.classList.add('hit-success');
+      showNotif('✅ +' + pts + ' combo x' + Math.min(p.combo,5) + '!');
+      setTimeout(() => hz.classList.remove('hit-success'), 300);
+    } else if(!fromClick) {
+      p.combo = 0;
+      document.getElementById('p4-combo').textContent = 'x0';
+      document.getElementById('p4-combo-bar').style.width = '0%';
+      hz.classList.add('hit-miss');
+      setTimeout(() => hz.classList.remove('hit-miss'), 300);
+    }
+  }
+
+  // INIT
+  updateMap();
+</script>
